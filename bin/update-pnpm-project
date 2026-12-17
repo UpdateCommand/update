@@ -7,7 +7,7 @@ set -euf
 #
 # Syntax:
 #
-#     update-pnpm-project
+#     update-pnpm-project [DIRECTORY] [ARGS...]
 #
 # Example:
 #
@@ -46,7 +46,7 @@ fi
 #
 # Syntax:
 #
-#     update-pnpm-project
+#     update-pnpm-project [DIRECTORY] [ARGS...]
 #
 # Example:
 #
@@ -58,11 +58,15 @@ fi
 update_pnpm_project() {
     # PNPM package manager
     if command -v pnpm >/dev/null 2>&1; then
+        # Change directory
+        dir="${1:-.}"
+        shift
+        cd "$dir" || exit 1
         # Is this command running inside a relevant project?
         if [ -e pnpm-lock.yaml ]; then 
-            pnpm update
+            pnpm update "$@"
         fi
     fi
 }
 
-update_pnpm_project
+update_pnpm_project "$@"
