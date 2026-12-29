@@ -72,7 +72,7 @@ update_sveltekit_project() {
         if [ -e svelte.config.js ]; then
             pnpm install
             pnpm update
-            pnpm audit fix --force
+            pnpm audit --fix
             pnpm install @sveltejs/kit@latest svelte@latest
             pnpm remove openapi-typescript
             pnpm add -D typescript-eslint@latest
