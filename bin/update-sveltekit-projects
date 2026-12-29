@@ -1,0 +1,55 @@
+#!/bin/sh
+set -euf
+
+# Find every SvelteKit project under a directory and update each.
+#
+# Run directly or sourced by `update`. Details below; `-h` prints them too.
+#
+# Syntax:
+#
+#     update-sveltekit-projects [DIRECTORY] [ARGS...]
+#
+# Example:
+#
+#     update-sveltekit-projects ~/git
+#
+# Needs: pnpm, npx; update-sveltekit-project on PATH.
+# If a needed command is missing, the script does nothing and succeeds.
+#
+# Help: -h or --help prints this text.
+#
+# Hidden directories are skipped.
+
+if [ "$#" -eq 1 ]; then
+    case "$1" in
+        -h|--help)
+            cat <<'HELP_EOF'
+Find every SvelteKit project under a directory and update each.
+
+Syntax:
+
+    update-sveltekit-projects [DIRECTORY] [ARGS...]
+
+Example:
+
+    update-sveltekit-projects ~/git
+
+Needs: pnpm, npx; update-sveltekit-project on PATH.
+If a needed command is missing, the script does nothing and succeeds.
+
+Help: -h or --help prints this text.
+
+Hidden directories are skipped.
+HELP_EOF
+            exit 0
+            ;;
+    esac
+fi
+
+rg -l '"@sveltejs/kit"' -g 'package.json' "${1:-$HOME}" | 
+xargs dirname |
+while read -r x; do
+    cd "$x" &&
+    update-sveltekit-project || 
+    true
+done

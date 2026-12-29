@@ -1,0 +1,95 @@
+#!/bin/sh
+set -euf
+
+# Update a SvelteKit project: dependencies, audit, and migrations.
+#
+# Run directly or sourced by `update`. Details below; `-h` prints them too.
+#
+# Syntax:
+#
+#     update-sveltekit-project
+#
+# Example:
+#
+#     cd ~/my-project && update-sveltekit-project
+#
+# Needs: pnpm and npx; run inside a directory that has svelte.config.js.
+# If a needed command is missing, the script does nothing and succeeds.
+#
+# Help: -h or --help prints this text.
+#
+# Migrations may edit your source files. Commit your work first, then review the diff.
+
+if [ "$#" -eq 1 ]; then
+    case "$1" in
+        -h|--help)
+            cat <<'HELP_EOF'
+Update a SvelteKit project: dependencies, audit, and migrations.
+
+Syntax:
+
+    update-sveltekit-project
+
+Example:
+
+    cd ~/my-project && update-sveltekit-project
+
+Needs: pnpm and npx; run inside a directory that has svelte.config.js.
+If a needed command is missing, the script does nothing and succeeds.
+
+Help: -h or --help prints this text.
+
+Migrations may edit your source files. Commit your work first, then review the diff.
+HELP_EOF
+            exit 0
+            ;;
+    esac
+fi
+
+# Update a Svelte project.
+#
+# Syntax:
+#
+#     update-sveltekit-project
+#
+# Example:
+#
+#     $ cd ~/my-svelte-project
+#     $ update-sveltekit-project
+#   
+# The script does various updates and upgrades.
+# The capabilities depend on what you have installed.
+# The goal is to have the project fully built and testable.
+#
+# Feedback appreciated.
+
+update_sveltekit_project() {
+    # Svelte command line toolchain
+    if command -v pnpm >/dev/null 2>&1 &&
+       command -v npx >/dev/null 2>&1
+    then
+        # Is this command running inside a relevant project?
+        if [ -e svelte.config.js ]; then
+            pnpm install
+            pnpm update
+            pnpm audit fix --force
+            pnpm install @sveltejs/kit@latest svelte@latest
+            pnpm remove openapi-typescript
+            pnpm add -D typescript-eslint@latest
+            pnpm add -D typescript@latest svelte-check @sveltejs/ts-content-mapper
+            pnpm dlx sv migrate package
+            pnpm dlx sv migratet routes
+            pnpm dlx sv migrate self-closing-tags
+            pnpm dlx sv migrate app-state
+            pnpm dlx sv migrate svelte-5
+            pnpm dlx sv migrate self-closing-tags
+            pnpm dlx sv migrate app-state
+            pnpm dlx sv migrate class
+            pnpm dlx sv migrate const
+            pnpm dlx sv migrate sveltekit-3 --tasks all --confirm
+            pnpm dlx sv migrate typescript-7
+        fi
+    fi
+}
+
+update_sveltekit_project
